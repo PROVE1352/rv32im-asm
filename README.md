@@ -38,6 +38,7 @@ Claude Code 를 써서 만들었다. 넣은 프롬프트 원문은 docs/prompts.
     rvasm.py              어셈블러 전부
     examples/             과제에서 받은 예제 4개 (스톱워치, 반응 속도, 공 튀기기, 명령 해석기). 원본 그대로
     tests/                pytest 테스트, PDF 예제 소스 2개(pdf_switch_led.s, pdf_directive2.s)
+    tests/verify_*.py     따로 시킨 독립 검증 테스트. python3 -m pytest -q tests/verify_*.py 로 돌린다
     docs/범위.md           예제에 나오는데 PDF 범위 밖인 문법과 처리 방법
     docs/동작.md           2-pass 구조, 인코딩, li/la, 배치 규칙, PDF 에서 애매했던 곳을 어떻게 정했는지
     docs/검증.md           무엇을 어떻게 확인했고 어디서 틀렸는지
