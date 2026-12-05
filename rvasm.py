@@ -232,6 +232,8 @@ def tokenize(expr):
     while i < len(expr):
         m = TOKEN_RE.match(expr, i)
         if not m or m.end() == i:
+            if expr[i:].lstrip().startswith('"'):
+                raise AsmError('수식 자리에 문자열이 올 수 없다: %s' % expr)
             raise AsmError('수식을 읽을 수 없다: %s' % expr)
         num, ident, ch, op = m.groups()
         if num is not None:
@@ -353,8 +355,6 @@ class ExprParser:
 
 
 def eval_expr(expr, resolve):
-    if '"' in expr:
-        raise AsmError('수식 자리에 문자열이 올 수 없다: %s' % expr)
     return ExprParser(tokenize(expr), resolve).parse()
 
 
@@ -756,7 +756,7 @@ class Assembler:
         for op in it.ops:
             v = self.value(op).v
             if not lo <= v <= hi:
-                raise AsmError('%s 값 범위(%d..%d)를 벗어났다: %s = %d' % (it.mnem, lo, hi, op, v))
+                raise AsmError('%s 값 범위(%d..%d)를 벗어났다: %s' % (it.mnem, lo, hi, show(op, v)))
             out += (v & ((1 << (8 * unit)) - 1)).to_bytes(unit, 'little')
         return bytes(out)
 
@@ -770,7 +770,7 @@ class Assembler:
     def imm(self, op, lo, hi, what='즉시값'):
         v = self.value(op).v
         if not lo <= v <= hi:
-            raise AsmError('%s 범위(%d..%d)를 벗어났다: %s = %d' % (what, lo, hi, op, v))
+            raise AsmError('%s 범위(%d..%d)를 벗어났다: %s' % (what, lo, hi, show(op, v)))
         return v
 
     def mem(self, op):
@@ -1024,6 +1024,12 @@ class Assembler:
             res.bin = self.build_bin()
             res.lst = self.build_lst()
         return res
+
+
+def show(op, v):
+    """오류 문구용. 수식이나 이름이면 계산된 값을 같이 보여 준다."""
+    op = op.strip()
+    return op if op == str(v) else '%s = %d' % (op, v)
 
 
 def align16(x):
